@@ -66,6 +66,7 @@
   },
   "fumazza": {
     "ativo": true,
+    "funcao_url": "https://lqoveirtpcitwprpywcx.supabase.co/functions/v1/fumazza",
     "aviso_vivo": false,
     "intervalo_aviso_segundos": 8,
     "segundos_tela": 25,

@@ -1,5 +1,5 @@
 {
-    "versao":  "2026-12-09-000429",
+    "versao":  "2026-12-09-002931",
     "arquivos":  [
                      {
                          "caminho":  "cardapio/.mantenha",
@@ -47,7 +47,7 @@
                      },
                      {
                          "caminho":  "config.json",
-                         "sha256":  "5b572ae2ec163455be004143329bbc2648fe8cbab47d07dfa4dfcdcebc832980"
+                         "sha256":  "d8b07e34d98c73f35d5def0e98c63961e5b2f16e23bd734a5dead0210b70360b"
                      },
                      {
                          "caminho":  "divulgacao/.mantenha",
@@ -59,7 +59,7 @@
                      },
                      {
                          "caminho":  "fumazza.ps1",
-                         "sha256":  "7b46ef9c8c6e918899a0b8be7751f91d72a26cf16199b442dea792bea9100d92"
+                         "sha256":  "2a6b94eeb0da6687fe8eefdabd50e16b40ab09c7e4116c309c8fa0cfb828c96c"
                      },
                      {
                          "caminho":  "iniciar.vbs",

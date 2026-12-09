@@ -9,7 +9,7 @@
 #     cliente mostra "Seu café é por conta do Fumazza".
 #   - AO FINALIZAR a venda: pede o registro (ação fumazza-cafe), imprime o cupom e mostra
 #     o aviso na tela.
-#  Usa a mesma chave do sorteio (sorteio.chave) e o mesmo endereço do servidor (sorteio.funcao_url).
+#  Usa a mesma chave do sorteio (sorteio.chave); a função é a "fumazza" (fumazza.funcao_url).
 #  Guia: docs/FUMAZZA_CAFE.md no repositório da loja (padaria-silmar) e LEIA-ME.txt.
 # ================================================================
 
@@ -40,12 +40,11 @@ function FumazzaAtivo {
   return (Test-Path -LiteralPath $ArqChaveFz)
 }
 
-# Endereço do servidor e chave pública: do bloco "fumazza", ou do bloco "sorteio" se faltar
+# Endereço da função fumazza (config.json -> fumazza.funcao_url) e chave pública (do bloco "fumazza", ou do "sorteio" se faltar)
 function FumazzaConexao {
   $f = $Cfg.fumazza
   $s = $Cfg.sorteio
   $url = [string]$f.funcao_url
-  if (-not $url -and $s) { $url = [string]$s.funcao_url }
   $anon = [string]$f.chave_publica
   if (-not $anon -and $s) { $anon = [string]$s.chave_publica }
   if ((-not $url) -or (-not $anon)) { return $null }
@@ -92,7 +91,7 @@ function IniciarFumazza {
     # o mesmo aviso pode aparecer duas vezes no registro do PDV
     if (((Get-Date) - $script:UltimoFzEm).TotalSeconds -lt 15) { return }
     $c = FumazzaConexao
-    if (-not $c) { Registrar 'Café Fumazza: faltam funcao_url e chave_publica em config.json (fumazza ou sorteio).'; return }
+    if (-not $c) { Registrar 'Café Fumazza: faltam funcao_url e chave_publica em config.json (bloco fumazza).'; return }
     $chave = ([IO.File]::ReadAllText($ArqChaveFz)).Trim()
     $tent = [int]$Cfg.fumazza.tentativas
     if ($tent -lt 1) { $tent = 6 }
