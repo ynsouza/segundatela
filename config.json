@@ -70,6 +70,8 @@
     "aviso_vivo": false,
     "intervalo_aviso_segundos": 8,
     "tela_pagamento": true,
+    "aviso_caixa": true,
+    "aviso_caixa_posicao": "topo",
     "espera_pagamento_segundos": 5,
     "segundos_tela": 25,
     "tentativas": 6,

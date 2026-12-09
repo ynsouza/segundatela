@@ -1,5 +1,5 @@
 {
-    "versao":  "2026-12-09-093150",
+    "versao":  "2026-12-09-093636",
     "arquivos":  [
                      {
                          "caminho":  "cardapio/.mantenha",
@@ -47,11 +47,15 @@
                      },
                      {
                          "caminho":  "config.json",
-                         "sha256":  "d2bb602902ed836135681b29465a075933af783ef305409ac1a9dca8530f3296"
+                         "sha256":  "b77466bc947db68b0f677942b3f7f9f6f601d5a4b3b360429c84b9ccdbb36006"
                      },
                      {
                          "caminho":  "divulgacao/.mantenha",
                          "sha256":  "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                     },
+                     {
+                         "caminho":  "fumazza-aviso.cs",
+                         "sha256":  "e512335adcc46fbb15207768d667376b3d42616928b0ba89ede877a6c81b990e"
                      },
                      {
                          "caminho":  "fumazza.cs",
@@ -59,7 +63,7 @@
                      },
                      {
                          "caminho":  "fumazza.ps1",
-                         "sha256":  "75e5e1a77a75774b8ad57dccce473cd83fcf9279a278b235a0009a09958eee1c"
+                         "sha256":  "d398da8cb85d5c7e17c510951ad736a6daa4d87157388b22980d5de19d2e6c3a"
                      },
                      {
                          "caminho":  "iniciar.vbs",
@@ -71,7 +75,7 @@
                      },
                      {
                          "caminho":  "LEIA-ME.txt",
-                         "sha256":  "a9c1ea92df41f0660c80322d593c47f21440ce236ee47918aea959c12c7ca54d"
+                         "sha256":  "90ddf0f6798150be8cf0658349d135012bacdd85cbf11290bd1827fdcc01bcd4"
                      },
                      {
                          "caminho":  "logo-nome.png",
@@ -99,7 +103,7 @@
                      },
                      {
                          "caminho":  "TelaCliente.ps1",
-                         "sha256":  "ed51a9f35773d7fcb9eb3bafc64aff915e3bd66cb3d431b0838e8dd91ffa72ae"
+                         "sha256":  "79b110075786073259882cc679c45c47a690b3b39307c9918870a88b084305d5"
                      },
                      {
                          "caminho":  "TestarFumazza.bat",
@@ -135,7 +139,7 @@
                      },
                      {
                          "caminho":  "web/index.html",
-                         "sha256":  "d574c9a250c64c4f5ca7187e8c63ef318e522a4231af1322f9a4d938b54f0724"
+                         "sha256":  "c0b030945616db9605ca1dc3b5ed8f7fa89e33e12837ec989609528d08ba70ad"
                      }
                  ]
 }

@@ -23,6 +23,8 @@ $script:JobFzVivoInicio = $null
 $script:UltimoFzVivoEm = [DateTime]::MinValue
 $script:JobFzPag = $null
 $script:JobFzPagInicio = $null
+$script:AvisoOk = $false
+$script:AvisoAtual = ''
 
 try {
   Add-Type -AssemblyName System.Drawing
@@ -32,6 +34,17 @@ try {
   $script:FzOk = $true
 } catch {
   Registrar ('Café Fumazza: não consegui carregar a impressão: ' + $_.Exception.Message)
+}
+
+# Aviso para a operadora no monitor principal (fumazza-aviso.cs). Se não compilar, o resto segue sem ele.
+try {
+  Add-Type -AssemblyName System.Windows.Forms
+  if (-not ('AvisoCaixa' -as [type])) {
+    Add-Type -ReferencedAssemblies 'System.Drawing', 'System.Windows.Forms' -TypeDefinition ([IO.File]::ReadAllText((Join-Path $Pasta 'fumazza-aviso.cs'), [Text.Encoding]::UTF8))
+  }
+  $script:AvisoOk = $true
+} catch {
+  Registrar ('Café Fumazza: não consegui carregar o aviso do monitor principal: ' + $_.Exception.Message)
 }
 
 # Só funciona com o Fumazza ligado no config.json E com a chave nesta pasta
@@ -220,7 +233,7 @@ function FumazzaTela {
   return @{
     titulo = [string]$f.tela_titulo; texto = [string]$f.tela_texto; endereco = [string]$f.tela_endereco
     horario = [string]$f.tela_horario; instagram = [string]$f.tela_instagram
-    aviso_pagamento = [string]$f.tela_aviso_pagamento; aviso_cupom = [string]$f.tela_aviso_cupom
+    aviso_cupom = [string]$f.tela_aviso_cupom
   }
 }
 
@@ -303,6 +316,42 @@ function VerificarFumazzaPagamento {
     Registrar ('Café Fumazza: erro ao ler a conferência do pagamento: ' + $_.Exception.Message)
     $Estado.fzPag = 'nao'
     if (($Estado.cena -ne 'qr') -and ($Estado.cena -ne 'fumazza')) { MudarCena 'qr' 'pagamento (erro na conferência do Fumazza)' }
+  }
+}
+
+# Aviso no monitor principal (o do PDV): fica na frente, sem tirar o foco do PDV nem bloquear o mouse.
+#   com o café valendo (comanda aberta ou pagamento)  -> "Abata 1 café coado pequeno"
+#   venda finalizada e cupom impresso                  -> "Cupom impresso: entregue ao cliente"
+# Chamado a cada volta do laço principal. config.json -> fumazza: aviso_caixa (true/false),
+# aviso_caixa_titulo, aviso_caixa_texto, aviso_caixa_cupom, aviso_caixa_posicao ("topo" ou "baixo").
+function AtualizarAvisoCaixa {
+  try {
+    if (-not $script:AvisoOk) { return }
+    $f = $Cfg.fumazza
+    $quer = ''
+    if ($f -and (($null -eq $f.aviso_caixa) -or [bool]$f.aviso_caixa)) {
+      $fase = FumazzaFase
+      if (($fase -eq 'vivo') -or ($fase -eq 'pagamento')) { $quer = 'abater' }
+      elseif ($fase -eq 'cupom') { $quer = 'cupom' }
+    }
+    if ($quer -eq $script:AvisoAtual) { return }
+    $script:AvisoAtual = $quer
+    if ($quer -eq '') { [AvisoCaixa]::Esconder(); return }
+    $titulo = 'Café por conta do Fumazza'
+    if ([string]$f.aviso_caixa_titulo) { $titulo = [string]$f.aviso_caixa_titulo }
+    $pos = 'topo'
+    if ([string]$f.aviso_caixa_posicao -eq 'baixo') { $pos = 'baixo' }
+    if ($quer -eq 'abater') {
+      $texto = 'Abata 1 café coado pequeno'
+      if ([string]$f.aviso_caixa_texto) { $texto = [string]$f.aviso_caixa_texto }
+      [AvisoCaixa]::Mostrar($titulo, $texto, 'Cortesia do parceiro Fumazza', $pos)
+    } else {
+      $texto = 'Cupom impresso: entregue ao cliente'
+      if ([string]$f.aviso_caixa_cupom) { $texto = [string]$f.aviso_caixa_cupom }
+      [AvisoCaixa]::Mostrar($titulo, $texto, 'Venda registrada para a cobrança do Fumazza', $pos)
+    }
+  } catch {
+    Registrar ('Café Fumazza: erro no aviso do monitor principal: ' + $_.Exception.Message)
   }
 }
 

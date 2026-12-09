@@ -777,7 +777,7 @@ while ($true) {
     }
 
     if ($SenhaOk) { VerificarSenha }
-    if ($FumazzaOk) { VerificarFumazza; VerificarFumazzaVivo; VerificarFumazzaPagamento }
+    if ($FumazzaOk) { VerificarFumazza; VerificarFumazzaVivo; VerificarFumazzaPagamento; AtualizarAvisoCaixa }
 
     if ($Estado.cena -eq 'itens' -and $relCap.ElapsedMilliseconds -ge 250) {
       $relCap.Restart()

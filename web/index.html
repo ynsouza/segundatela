@@ -416,7 +416,7 @@
       <h1 class="fz-pre entra d1" id="fzPre">O seu café é por conta do</h1>
       <img class="fz-marca entra d1" src="/web/fz-logo.svg" alt="Fumazza">
       <p class="fz-texto entra d2" id="fzTextoTela">Burger defumado na lenha de macieira. Blend de costela de 180g, uma hora na fumaça e finalizado na chapa na hora do pedido.</p>
-      <div class="fz-aviso entra d3"><span class="ic">☕</span><span id="fzAvisoTela">Avise ao caixa: o café desta venda já está pago pelo Fumazza</span></div>
+      <div class="fz-aviso entra d3" id="fzAvisoBox"><span class="ic">☕</span><span id="fzAvisoTela">Café pago! Guarde o cupom impresso e mostre ao caixa</span></div>
       <ul class="fz-info entra d3">
         <li><span id="fzHorario"><b>Todos os dias, das 18h às 23h</b> · salão e delivery</span></li>
         <li><span id="fzEndereco">São Pedro da Aldeia · ao lado do Teatro Municipal</span></li>
@@ -1406,7 +1406,7 @@ setInterval(relogio, 10000); relogio();
 
 /* ---------- café por conta do Fumazza: 'vivo' (comanda aberta) | 'cupom' (venda finalizada) | '' ---------- */
 const FZ_TEXTOS = {
-  vivo:  ['Seu café é por conta do Fumazza!', 'Avise o caixa · hamburgueria de defumados, parceira da Padaria Silmar'],
+  vivo:  ['Seu café é por conta do Fumazza!', 'Hamburgueria de defumados, parceira da Padaria Silmar'],
   cupom: ['Seu café foi por conta do Fumazza!', 'Guarde o cupom impresso e mostre ao caixa'],
 };
 let fzAtual = '';
@@ -1419,11 +1419,11 @@ function avisoFumazza(fase) {
 }
 
 /* ---------- tela cheia do Fumazza: textos vêm do config.json (fumazza.tela_*); o que faltar fica o padrão do HTML ---------- */
-const FZ_PADRAO = { aviso_pagamento: 'Avise ao caixa: o café desta venda já está pago pelo Fumazza', aviso_cupom: 'Café pago! Guarde o cupom impresso e mostre ao caixa' };
+const FZ_PADRAO = { aviso_cupom: 'Café pago! Guarde o cupom impresso e mostre ao caixa' };
 let fzTelaSig = '';
 function telaFumazza(s) {
   const t = s.fzTela || {}, cupom = s.fz === 'cupom';
-  const aviso = cupom ? (t.aviso_cupom || FZ_PADRAO.aviso_cupom) : (t.aviso_pagamento || FZ_PADRAO.aviso_pagamento);
+  const aviso = t.aviso_cupom || FZ_PADRAO.aviso_cupom;
   const sig = JSON.stringify([t, cupom, s.nome]);
   if (sig === fzTelaSig) return;
   fzTelaSig = sig;
@@ -1431,6 +1431,7 @@ function telaFumazza(s) {
   poe('#fzPre', t.titulo); poe('#fzTextoTela', t.texto); poe('#fzHorario', t.horario); poe('#fzEndereco', t.endereco); poe('#fzInstagram', t.instagram);
   poe('#fzParceira', s.nome);
   $('#fzAvisoTela').textContent = aviso;
+  $('#fzAvisoBox').style.display = cupom ? '' : 'none';   // o aviso para o caixa aparece no monitor principal, não aqui
 }
 
 /* ---------- ciclo principal ---------- */

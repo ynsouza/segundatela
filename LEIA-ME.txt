@@ -100,9 +100,15 @@ CAFE POR CONTA DO FUMAZZA (PARCEIRO)
     da tela de avaliacao do Google; se nao tiver (ou o servidor demorar mais de
     "espera_pagamento_segundos"), aparece a avaliacao normal. Depois da venda finalizada a tela
     do Fumazza fica por "segundos_tela" segundos e pede para guardar o cupom.
+    * AVISO PARA A OPERADORA (monitor principal): enquanto o cafe estiver valendo, aparece uma
+      faixa "Abata 1 cafe coado pequeno" por cima do PDV (sempre na frente, sem tirar o foco
+      do PDV e sem bloquear o mouse). Quando o cupom sai, ela muda para "Cupom impresso:
+      entregue ao cliente" e some sozinha. A tela do cliente nao mostra mais esse aviso.
+      config.json -> "fumazza": aviso_caixa (true/false), aviso_caixa_posicao ("topo" ou
+      "baixo"), aviso_caixa_titulo, aviso_caixa_texto, aviso_caixa_cupom.
     * Desligar so essa tela: "tela_pagamento": false em "fumazza" no config.json.
     * Textos (opcionais, o que faltar usa o padrao): tela_titulo, tela_texto, tela_horario,
-      tela_endereco, tela_instagram, tela_aviso_pagamento, tela_aviso_cupom.
+      tela_endereco, tela_instagram, tela_aviso_cupom.
     * Ver a tela sem fazer venda: no PC do caixa abra http://127.0.0.1:8765/?fzteste (ou
       ?fzteste=cupom) no navegador, em outra aba. Nao afeta a tela do cliente.
     * Com mais de uma comanda aberta ao mesmo tempo o servidor nao sabe qual e a do cliente:
