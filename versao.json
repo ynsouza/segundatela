@@ -1,5 +1,5 @@
 {
-    "versao":  "2026-12-09-093636",
+    "versao":  "2026-12-09-094729",
     "arquivos":  [
                      {
                          "caminho":  "cardapio/.mantenha",
@@ -47,7 +47,7 @@
                      },
                      {
                          "caminho":  "config.json",
-                         "sha256":  "b77466bc947db68b0f677942b3f7f9f6f601d5a4b3b360429c84b9ccdbb36006"
+                         "sha256":  "949fdb1d8e6ff63b9a1120ed5e51f8c842e470d7617ca0cee5ea3baff02317e6"
                      },
                      {
                          "caminho":  "divulgacao/.mantenha",
@@ -63,7 +63,7 @@
                      },
                      {
                          "caminho":  "fumazza.ps1",
-                         "sha256":  "d398da8cb85d5c7e17c510951ad736a6daa4d87157388b22980d5de19d2e6c3a"
+                         "sha256":  "939e89699bf2fd69e04820053c409834896ca20a9b1073c9cfdc152eecf51960"
                      },
                      {
                          "caminho":  "iniciar.vbs",
@@ -75,7 +75,7 @@
                      },
                      {
                          "caminho":  "LEIA-ME.txt",
-                         "sha256":  "90ddf0f6798150be8cf0658349d135012bacdd85cbf11290bd1827fdcc01bcd4"
+                         "sha256":  "1155005aca1df1ea12a8a9f597741495a74cbe901ab08d4f014b300c361dc995"
                      },
                      {
                          "caminho":  "logo-nome.png",
@@ -103,7 +103,7 @@
                      },
                      {
                          "caminho":  "TelaCliente.ps1",
-                         "sha256":  "79b110075786073259882cc679c45c47a690b3b39307c9918870a88b084305d5"
+                         "sha256":  "3d33fd1be134e6c41d8f726e2b49ce11d42dc446c7897f48c755acae8f99c8af"
                      },
                      {
                          "caminho":  "TestarFumazza.bat",
@@ -111,7 +111,7 @@
                      },
                      {
                          "caminho":  "TestarFumazza.ps1",
-                         "sha256":  "f7578a35a8ac6b0d4a0116f710c443d599cff1c32bbe258429c56363c521c5df"
+                         "sha256":  "cc44ea17fd6acd55c1e8d1757652cd036faeefac95165230c25243aea6a63d7a"
                      },
                      {
                          "caminho":  "TestarSenha.bat",

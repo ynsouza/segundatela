@@ -23,6 +23,10 @@ $script:JobFzVivoInicio = $null
 $script:UltimoFzVivoEm = [DateTime]::MinValue
 $script:JobFzPag = $null
 $script:JobFzPagInicio = $null
+$script:JobFzPed = $null
+$script:JobFzPedInicio = $null
+$script:UltimoFzPedEm = [DateTime]::MinValue
+$script:JobsConfPed = New-Object System.Collections.ArrayList
 $script:AvisoOk = $false
 $script:AvisoAtual = ''
 
@@ -75,11 +79,12 @@ function FumazzaFase {
 # Roda em outro processo (Start-Job): fala com o servidor e, no pedido de registro, tenta de novo
 # enquanto a venda nova ainda não apareceu na ConnectPlug ("aguardando"). Devolve o resultado em JSON.
 $BlocoFz = {
-  param($url, $anon, $chave, $acao, $pedido, $tentativas, $espera)
+  param($url, $anon, $chave, $acao, $pedido, $tentativas, $espera, $extra)
   $ErrorActionPreference = 'Stop'
   try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12 } catch {}
   $dados = @{ action = $acao; chave = $chave }
   if ($pedido) { $dados.pedido = $pedido }
+  if ($extra) { foreach ($k in @($extra.Keys)) { $dados[$k] = $extra[$k] } }
   $corpo = [Text.Encoding]::UTF8.GetBytes(($dados | ConvertTo-Json -Compress))
   $cab = @{ apikey = $anon; Authorization = ('Bearer ' + $anon) }
   $ultimo = $null
@@ -150,7 +155,8 @@ function VerificarFumazza {
       # tela cheia do parceiro no lugar da avaliação (se ainda não estava nela)
       if ((FumazzaTelaCheia) -and ($Estado.cena -eq 'qr')) { MudarCena 'fumazza' 'venda finalizada com café por conta do Fumazza' }
       if (($Estado.cena -eq 'fumazza') -and $Estado.pago -and ((-not $Estado.qrAte) -or ($Estado.qrAte -lt $Estado.fumazzaAte))) { $Estado.qrAte = $Estado.fumazzaAte }
-      ImprimirCafe $r
+      if ($r.ja_impresso) { Registrar 'Café Fumazza: o cupom desta venda já saiu quando o pedido foi lançado; não imprimi outro.' }
+      else { [void](ImprimirCafe $r) }
     } else {
       $m = [string]$r.motivo
       if ($r.error) { $m = $m + ' - ' + [string]$r.error }
@@ -356,9 +362,9 @@ function AtualizarAvisoCaixa {
 }
 
 # Monta o cupom e manda para a impressora (config.json -> fumazza.impressora; vazio = a do sorteio; vazio = padrão do Windows)
-function ImprimirCafe($r) {
+function ImprimirCafe($r, [string]$impressoraEscolhida = '') {
   try {
-    if (-not $script:FzOk) { Registrar 'Café Fumazza: impressão indisponível (fumazza.cs não carregou).'; return }
+    if (-not $script:FzOk) { Registrar 'Café Fumazza: impressão indisponível (fumazza.cs não carregou).'; return $false }
     $f = $Cfg.fumazza
     $s = $Cfg.sorteio
     $d = New-Object DadosCafe
@@ -373,7 +379,8 @@ function ImprimirCafe($r) {
     if ($r.venda) { $venda = 'Venda nº ' + [string]$r.venda + ' · ' }
     $d.Rodape = $venda + (Get-Date).ToString('dd/MM/yyyy HH:mm', $inv)
 
-    $imp = [string]$f.impressora
+    $imp = $impressoraEscolhida
+    if (-not $imp) { $imp = [string]$f.impressora }
     if (-not $imp -and $s) { $imp = [string]$s.impressora }
     $larg = [single]72
     if ([double]$f.papel_largura_mm -gt 0) { $larg = [single]$f.papel_largura_mm }
@@ -385,7 +392,88 @@ function ImprimirCafe($r) {
     if ($copias -lt 1) { $copias = 1 }
     for ($c = 1; $c -le $copias; $c++) { [CafeImpresso]::Imprimir($imp, $larg, $alt, $d) }
     Registrar ('Café Fumazza: cupom enviado para a impressora ' + $(if ($imp) { $imp } else { '(padrão)' }) + '.')
+    return $true
   } catch {
     Registrar ('Café Fumazza: NÃO imprimiu o cupom: ' + $_.Exception.Message)
+    return $false
+  }
+}
+
+# ---------- cupom impresso assim que a atendente lança o pedido com café ----------
+# As atendentes lançam o pedido em tablet/celular/outro PC (a ConnectPlug imprime o pedido na impressora de rede
+# como sempre). Este programa consulta a função "fumazza" a cada poucos segundos; quando uma comanda aberta já tem
+# café + o valor mínimo e ainda não teve cupom, imprime o cupom do Fumazza logo depois do pedido.
+# config.json -> fumazza: imprimir_no_pedido (true/false), intervalo_pedidos_segundos (10), pedidos_origens (["pdv"]),
+# impressora_pedido (nome da impressora de rede no Windows; vazio = a impressora do cupom comum).
+function VerificarFumazzaPedidos {
+  try {
+    $f = $Cfg.fumazza
+    if (-not $f) { return }
+    # 1) chegou a resposta da consulta anterior?
+    if ($script:JobFzPed) {
+      $j = $script:JobFzPed
+      if (($j.State -eq 'Running') -or ($j.State -eq 'NotStarted')) {
+        if (((Get-Date) - $script:JobFzPedInicio).TotalSeconds -gt 60) {
+          $script:JobFzPed = $null
+          Stop-Job $j -ErrorAction SilentlyContinue
+          Remove-Job $j -Force -ErrorAction SilentlyContinue
+        }
+      } else {
+        $script:JobFzPed = $null
+        $txt = ''
+        if ([string]$j.State -eq 'Completed') { $txt = ((Receive-Job $j | Out-String)).Trim() }
+        Remove-Job $j -Force -ErrorAction SilentlyContinue
+        if ($txt) { ImprimirCuponsDosPedidos ($txt | ConvertFrom-Json) }
+      }
+    }
+    # 2) limpa as confirmações já terminadas
+    for ($i = $script:JobsConfPed.Count - 1; $i -ge 0; $i--) {
+      $jc = $script:JobsConfPed[$i]
+      if (($jc.State -ne 'Running') -and ($jc.State -ne 'NotStarted')) {
+        Remove-Job $jc -Force -ErrorAction SilentlyContinue
+        $script:JobsConfPed.RemoveAt($i)
+      }
+    }
+    # 3) hora de perguntar de novo?
+    if ($script:JobFzPed) { return }
+    if (($null -ne $f.imprimir_no_pedido) -and (-not [bool]$f.imprimir_no_pedido)) { return }
+    if (-not (FumazzaAtivo)) { return }
+    $int = [int]$f.intervalo_pedidos_segundos
+    if ($int -lt 5) { $int = 10 }
+    if (((Get-Date) - $script:UltimoFzPedEm).TotalSeconds -lt $int) { return }
+    $c = FumazzaConexao
+    if (-not $c) { return }
+    $chave = ([IO.File]::ReadAllText($ArqChaveFz)).Trim()
+    $origens = @('pdv')
+    if ($f.pedidos_origens) { $origens = @($f.pedidos_origens | ForEach-Object { [string]$_ }) }
+    $script:UltimoFzPedEm = Get-Date
+    $script:JobFzPed = Start-Job -ScriptBlock $BlocoFz -ArgumentList $c.url, $c.anon, $chave, 'fumazza-pedidos', '', 1, 1, @{ origens = $origens }
+    $script:JobFzPedInicio = Get-Date
+  } catch {
+    Registrar ('Café Fumazza: erro ao consultar os pedidos: ' + $_.Exception.Message)
+  }
+}
+
+function ImprimirCuponsDosPedidos($r) {
+  try {
+    if (-not $r.ok) {
+      if (($r.motivo -ne 'desativado') -and ($r.motivo -ne 'encerrado')) { Registrar ('Café Fumazza: consulta de pedidos sem sucesso (' + [string]$r.motivo + ' ' + [string]$r.error + ')') }
+      return
+    }
+    $c = FumazzaConexao
+    $chave = ([IO.File]::ReadAllText($ArqChaveFz)).Trim()
+    $imp = [string]$Cfg.fumazza.impressora_pedido
+    foreach ($cup in @($r.cupons)) {
+      if (-not $cup) { continue }
+      Registrar ('Café Fumazza: pedido nº ' + [string]$cup.venda + ' (R$ ' + [string]$cup.total + ') tem café por conta do Fumazza - imprimindo o cupom.')
+      $res = @(ImprimirCafe $cup $imp)
+      $saiu = ($res.Count -gt 0) -and ($res[-1] -eq $true)
+      if ($saiu -and $c) {
+        $j = Start-Job -ScriptBlock $BlocoFz -ArgumentList $c.url, $c.anon, $chave, 'fumazza-pedido-impresso', '', 3, 2, @{ venda_ref = [string]$cup.venda_ref; impresso = $true }
+        [void]$script:JobsConfPed.Add($j)
+      }
+    }
+  } catch {
+    Registrar ('Café Fumazza: erro ao imprimir os cupons dos pedidos: ' + $_.Exception.Message)
   }
 }

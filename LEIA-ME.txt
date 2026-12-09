@@ -113,6 +113,22 @@ CAFE POR CONTA DO FUMAZZA (PARCEIRO)
       ?fzteste=cupom) no navegador, em outra aba. Nao afeta a tela do cliente.
     * Com mais de uma comanda aberta ao mesmo tempo o servidor nao sabe qual e a do cliente:
       nesse caso aparece a avaliacao normal (o cupom continua saindo ao finalizar a venda).
+  - CUPOM NO LANCAMENTO DO PEDIDO: quando a atendente lanca (em tablet, celular ou outro PC) uma
+    comanda com cafe coado pequeno e o total chega a R$ 25,00, o programa imprime o cupom do
+    Fumazza logo depois que a ConnectPlug imprime o pedido (consulta a cada 10 s). Sai um cupom
+    por comanda (se a comanda crescer, nao sai outro). Ao finalizar a venda o cupom NAO sai de
+    novo; o registro para a cobranca continua sendo feito na venda finalizada (comanda cancelada
+    nao e cobrada do Fumazza).
+    * Impressora: config.json -> "fumazza" -> "impressora_pedido" = nome EXATO da impressora de rede
+      como aparece no Windows deste PC (ela precisa estar instalada aqui; TestarFumazza.bat lista
+      os nomes e imprime um teste nela). Vazio = usa a impressora do cupom comum.
+    * Largura do papel: papel_largura_mm / papel_altura_mm de "fumazza" (vazio = os do sorteio).
+    * Desligar: "imprimir_no_pedido": false. Intervalo: "intervalo_pedidos_segundos".
+    * "pedidos_origens": quais origens de comanda valem (padrao ["pdv"]). Se os pedidos dos
+      tablets nao gerarem cupom, veja a "origem" no painel (Cafe Fumazza -> Ver as ultimas vendas)
+      e acrescente-a aqui.
+    * Ao ligar pela primeira vez, comandas que JA estao abertas com cafe e R$ 25+ recebem cupom.
+      Use "inicio" no painel (data/hora de comeco) para nao pegar comandas antigas.
   - Aviso ao vivo (comanda ainda aberta): desligado por padrao. Para ligar, no config.json
     troque "aviso_vivo" para true em "fumazza" - mas SO depois de conferir no painel
     (Encomendas -> Cafe Fumazza -> "Ver as ultimas vendas") que a ConnectPlug mostra a
