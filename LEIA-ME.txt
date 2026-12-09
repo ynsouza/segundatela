@@ -94,6 +94,41 @@ CAFE POR CONTA DO FUMAZZA (PARCEIRO)
   - Ao finalizar a venda: se a venda vale, a tela mostra "Seu cafe foi por conta do Fumazza"
     e sai um cupom na impressora do caixa. Mostre o cupom ao caixa (ele fica registrado no
     painel para a cobranca do Fumazza).
+  - TELA DO FUMAZZA NO PAGAMENTO: quando a operadora vai para a tela de pagamento, o
+    programa pergunta ao servidor se a venda aberta tem o cafe por conta do Fumazza. Se tiver,
+    a tela do cliente mostra uma tela inteira do Fumazza (layout do site fumazza.com) NO LUGAR
+    da tela de avaliacao do Google; se nao tiver (ou o servidor demorar mais de
+    "espera_pagamento_segundos"), aparece a avaliacao normal. Depois da venda finalizada a tela
+    do Fumazza fica por "segundos_tela" segundos e pede para guardar o cupom.
+    * AVISO PARA A OPERADORA (monitor principal): enquanto o cafe estiver valendo, aparece uma
+      faixa "Abata 1 cafe coado pequeno" por cima do PDV (sempre na frente, sem tirar o foco
+      do PDV e sem bloquear o mouse). Quando o cupom sai, ela muda para "Cupom impresso:
+      entregue ao cliente" e some sozinha. A tela do cliente nao mostra mais esse aviso.
+      config.json -> "fumazza": aviso_caixa (true/false), aviso_caixa_posicao ("topo" ou
+      "baixo"), aviso_caixa_titulo, aviso_caixa_texto, aviso_caixa_cupom.
+    * Desligar so essa tela: "tela_pagamento": false em "fumazza" no config.json.
+    * Textos (opcionais, o que faltar usa o padrao): tela_titulo, tela_texto, tela_horario,
+      tela_endereco, tela_instagram, tela_aviso_cupom.
+    * Ver a tela sem fazer venda: no PC do caixa abra http://127.0.0.1:8765/?fzteste (ou
+      ?fzteste=cupom) no navegador, em outra aba. Nao afeta a tela do cliente.
+    * Com mais de uma comanda aberta ao mesmo tempo o servidor nao sabe qual e a do cliente:
+      nesse caso aparece a avaliacao normal (o cupom continua saindo ao finalizar a venda).
+  - CUPOM NO LANCAMENTO DO PEDIDO: quando a atendente lanca (em tablet, celular ou outro PC) uma
+    comanda com cafe coado pequeno e o total chega a R$ 25,00, o programa imprime o cupom do
+    Fumazza logo depois que a ConnectPlug imprime o pedido (consulta a cada 10 s). Sai um cupom
+    por comanda (se a comanda crescer, nao sai outro). Ao finalizar a venda o cupom NAO sai de
+    novo; o registro para a cobranca continua sendo feito na venda finalizada (comanda cancelada
+    nao e cobrada do Fumazza).
+    * Impressora: config.json -> "fumazza" -> "impressora_pedido" = nome EXATO da impressora de rede
+      como aparece no Windows deste PC (ela precisa estar instalada aqui; TestarFumazza.bat lista
+      os nomes e imprime um teste nela). Vazio = usa a impressora do cupom comum.
+    * Largura do papel: papel_largura_mm / papel_altura_mm de "fumazza" (vazio = os do sorteio).
+    * Desligar: "imprimir_no_pedido": false. Intervalo: "intervalo_pedidos_segundos".
+    * "pedidos_origens": quais origens de comanda valem (padrao ["pdv"]). Se os pedidos dos
+      tablets nao gerarem cupom, veja a "origem" no painel (Cafe Fumazza -> Ver as ultimas vendas)
+      e acrescente-a aqui.
+    * Ao ligar pela primeira vez, comandas que JA estao abertas com cafe e R$ 25+ recebem cupom.
+      Use "inicio" no painel (data/hora de comeco) para nao pegar comandas antigas.
   - Aviso ao vivo (comanda ainda aberta): desligado por padrao. Para ligar, no config.json
     troque "aviso_vivo" para true em "fumazza" - mas SO depois de conferir no painel
     (Encomendas -> Cafe Fumazza -> "Ver as ultimas vendas") que a ConnectPlug mostra a

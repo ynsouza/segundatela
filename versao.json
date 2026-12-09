@@ -1,5 +1,5 @@
 {
-    "versao":  "2026-12-09-002931",
+    "versao":  "2026-12-09-094729",
     "arquivos":  [
                      {
                          "caminho":  "cardapio/.mantenha",
@@ -47,11 +47,15 @@
                      },
                      {
                          "caminho":  "config.json",
-                         "sha256":  "d8b07e34d98c73f35d5def0e98c63961e5b2f16e23bd734a5dead0210b70360b"
+                         "sha256":  "949fdb1d8e6ff63b9a1120ed5e51f8c842e470d7617ca0cee5ea3baff02317e6"
                      },
                      {
                          "caminho":  "divulgacao/.mantenha",
                          "sha256":  "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                     },
+                     {
+                         "caminho":  "fumazza-aviso.cs",
+                         "sha256":  "e512335adcc46fbb15207768d667376b3d42616928b0ba89ede877a6c81b990e"
                      },
                      {
                          "caminho":  "fumazza.cs",
@@ -59,7 +63,7 @@
                      },
                      {
                          "caminho":  "fumazza.ps1",
-                         "sha256":  "2a6b94eeb0da6687fe8eefdabd50e16b40ab09c7e4116c309c8fa0cfb828c96c"
+                         "sha256":  "939e89699bf2fd69e04820053c409834896ca20a9b1073c9cfdc152eecf51960"
                      },
                      {
                          "caminho":  "iniciar.vbs",
@@ -71,7 +75,7 @@
                      },
                      {
                          "caminho":  "LEIA-ME.txt",
-                         "sha256":  "51f0d258ba5ef0d104fbd04599a56e342c0c4e31521a2bd21dc4869a46073d0c"
+                         "sha256":  "1155005aca1df1ea12a8a9f597741495a74cbe901ab08d4f014b300c361dc995"
                      },
                      {
                          "caminho":  "logo-nome.png",
@@ -99,7 +103,7 @@
                      },
                      {
                          "caminho":  "TelaCliente.ps1",
-                         "sha256":  "cb3729fc8a67d6ceb30a124a74ad657709a925cfafbd7ae6bcacbfde5c747b0f"
+                         "sha256":  "3d33fd1be134e6c41d8f726e2b49ce11d42dc446c7897f48c755acae8f99c8af"
                      },
                      {
                          "caminho":  "TestarFumazza.bat",
@@ -107,7 +111,7 @@
                      },
                      {
                          "caminho":  "TestarFumazza.ps1",
-                         "sha256":  "f7578a35a8ac6b0d4a0116f710c443d599cff1c32bbe258429c56363c521c5df"
+                         "sha256":  "cc44ea17fd6acd55c1e8d1757652cd036faeefac95165230c25243aea6a63d7a"
                      },
                      {
                          "caminho":  "TestarSenha.bat",
@@ -118,8 +122,24 @@
                          "sha256":  "e630c6375b5780a41fed15e8a0366cfbb1c285b081369c5e0bd620314a6a551b"
                      },
                      {
+                         "caminho":  "web/fz-burger.jpg",
+                         "sha256":  "13cb86cf1ec500066b021c400deaa2e401b1011d5cb2143cde1377a5a91dce1e"
+                     },
+                     {
+                         "caminho":  "web/fz-chama.svg",
+                         "sha256":  "5dda02ae5d2f8b739cf1d6f621552cc2650c22c5a17d62648dc6df066837a1a5"
+                     },
+                     {
+                         "caminho":  "web/fz-logo.svg",
+                         "sha256":  "93a5ca1aaf949e546756f40045b972841a676a7b82211f60e94c3e9e0fda8523"
+                     },
+                     {
+                         "caminho":  "web/fz-salao.jpg",
+                         "sha256":  "a84247f84e4292a2ed5755353a1e0e2d1f69487cadebb02dfde25c711362359d"
+                     },
+                     {
                          "caminho":  "web/index.html",
-                         "sha256":  "c46b28c13cb6d0ca5089dc83d6633e6448ebc7ed52cdb64a8298e09a62b9cd9b"
+                         "sha256":  "c0b030945616db9605ca1dc3b5ed8f7fa89e33e12837ec989609528d08ba70ad"
                      }
                  ]
 }

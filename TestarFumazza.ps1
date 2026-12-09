@@ -21,4 +21,16 @@ if ($imp) { Write-Host ('Impressora do config.json: ' + $imp) } else { Write-Hos
 $exemplo = [pscustomobject]@{ ok = $true; venda = 'teste'; total = 30 }
 Write-Host 'Imprimindo o cupom de teste...'
 ImprimirCafe $exemplo
+$impPed = [string]$Cfg.fumazza.impressora_pedido
+if ($impPed) {
+  Write-Host ''
+  Write-Host ('Impressora dos pedidos (impressora_pedido): ' + $impPed)
+  Write-Host 'Imprimindo um cupom de teste nela...'
+  $exemploPed = [pscustomobject]@{ ok = $true; venda = 'teste pedido'; total = 30 }
+  ImprimirCafe $exemploPed $impPed
+} else {
+  Write-Host ''
+  Write-Host 'impressora_pedido está vazio: os cupons feitos no lançamento do pedido sairão na impressora acima.'
+  Write-Host 'Para imprimir na impressora de rede dos pedidos, copie o nome exato de uma das impressoras listadas para "impressora_pedido" no config.json (bloco fumazza).'
+}
 Write-Host 'Pronto. Se não saiu nada, veja o arquivo registro.log desta pasta.'
