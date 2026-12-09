@@ -1,5 +1,5 @@
 {
-    "versao":  "2026-12-09-094729",
+    "versao":  "2026-12-09-115817",
     "arquivos":  [
                      {
                          "caminho":  "cardapio/.mantenha",
@@ -47,7 +47,7 @@
                      },
                      {
                          "caminho":  "config.json",
-                         "sha256":  "949fdb1d8e6ff63b9a1120ed5e51f8c842e470d7617ca0cee5ea3baff02317e6"
+                         "sha256":  "7b324905a663ad4a4cb0c1ace692a21f755c48fbaafc7269311083430aafbc72"
                      },
                      {
                          "caminho":  "divulgacao/.mantenha",
@@ -59,11 +59,11 @@
                      },
                      {
                          "caminho":  "fumazza.cs",
-                         "sha256":  "3d1bdca8850277baabf6694a05218d49a710e4d9ab000d1cb0adedf48d77b969"
+                         "sha256":  "d109e4dc2fbf1e1b7a5a17f406b34ddc41e0a122469b52d1666cd4e8a2776262"
                      },
                      {
                          "caminho":  "fumazza.ps1",
-                         "sha256":  "939e89699bf2fd69e04820053c409834896ca20a9b1073c9cfdc152eecf51960"
+                         "sha256":  "5cddb1c3d8c163e59e4cdeb34409b00e238b4b62d7eab0ee48d871ce681a9f0d"
                      },
                      {
                          "caminho":  "iniciar.vbs",
@@ -75,7 +75,7 @@
                      },
                      {
                          "caminho":  "LEIA-ME.txt",
-                         "sha256":  "1155005aca1df1ea12a8a9f597741495a74cbe901ab08d4f014b300c361dc995"
+                         "sha256":  "84bd6986e954bce63f0ceca98fde42f0c5d8ae341d3180a1997b346092a96183"
                      },
                      {
                          "caminho":  "logo-nome.png",
@@ -111,7 +111,7 @@
                      },
                      {
                          "caminho":  "TestarFumazza.ps1",
-                         "sha256":  "cc44ea17fd6acd55c1e8d1757652cd036faeefac95165230c25243aea6a63d7a"
+                         "sha256":  "e0ad9c15e64058148d33cf9c852e96538d1b76cb38926762ed2b5b81c5487d3e"
                      },
                      {
                          "caminho":  "TestarSenha.bat",

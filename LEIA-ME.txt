@@ -122,6 +122,12 @@ CAFE POR CONTA DO FUMAZZA (PARCEIRO)
     * Impressora: config.json -> "fumazza" -> "impressora_pedido" = nome EXATO da impressora de rede
       como aparece no Windows deste PC (ela precisa estar instalada aqui; TestarFumazza.bat lista
       os nomes e imprime um teste nela). Vazio = usa a impressora do cupom comum.
+    * Impressora termica de rede identificada pelo IP (nao precisa instalar no Windows): em "fumazza"
+      preencha "impressora_pedido_ip" (ex.: "192.168.0.50"). Padroes: "impressora_pedido_porta": 9100,
+      "impressora_pedido_pontos": 576 (papel de 80 mm; use 384 para papel de 58 mm) e
+      "impressora_pedido_corte": true (false = nao corta). Com o IP preenchido ele vale no lugar do nome.
+      TestarFumazza.bat testa se a impressora responde na rede e imprime um cupom de teste.
+      O config.json que vale e o do GitHub (a atualizacao automatica sobrescreve o do caixa).
     * Largura do papel: papel_largura_mm / papel_altura_mm de "fumazza" (vazio = os do sorteio).
     * Desligar: "imprimir_no_pedido": false. Intervalo: "intervalo_pedidos_segundos".
     * "pedidos_origens": quais origens de comanda valem (padrao ["pdv"]). Se os pedidos dos

@@ -361,8 +361,9 @@ function AtualizarAvisoCaixa {
   }
 }
 
-# Monta o cupom e manda para a impressora (config.json -> fumazza.impressora; vazio = a do sorteio; vazio = padrão do Windows)
-function ImprimirCafe($r, [string]$impressoraEscolhida = '') {
+# Monta o cupom e manda para a impressora (config.json -> fumazza.impressora; vazio = a do sorteio; vazio = padrão do Windows).
+# Com $ipEscolhido (térmica de rede), manda direto pelo IP/porta 9100 em ESC/POS, sem a impressora estar instalada no Windows.
+function ImprimirCafe($r, [string]$impressoraEscolhida = '', [string]$ipEscolhido = '') {
   try {
     if (-not $script:FzOk) { Registrar 'Café Fumazza: impressão indisponível (fumazza.cs não carregou).'; return $false }
     $f = $Cfg.fumazza
@@ -390,6 +391,16 @@ function ImprimirCafe($r, [string]$impressoraEscolhida = '') {
     elseif ($s -and ([double]$s.papel_altura_mm -gt 0)) { $alt = [single]$s.papel_altura_mm }
     $copias = [int]$f.copias
     if ($copias -lt 1) { $copias = 1 }
+    $ipEscolhido = $ipEscolhido.Trim()
+    if ($ipEscolhido) {
+      $porta = [int]$f.impressora_pedido_porta; if ($porta -lt 1) { $porta = 9100 }
+      $pontos = [int]$f.impressora_pedido_pontos; if ($pontos -lt 8) { $pontos = 576 }
+      $corte = $true
+      if (($null -ne $f.impressora_pedido_corte) -and (-not [bool]$f.impressora_pedido_corte)) { $corte = $false }
+      for ($c = 1; $c -le $copias; $c++) { [CafeImpresso]::ImprimirPorIp($ipEscolhido, $porta, $pontos, $corte, $d) }
+      Registrar ('Café Fumazza: cupom enviado pela rede para ' + $ipEscolhido + ':' + $porta + '.')
+      return $true
+    }
     for ($c = 1; $c -le $copias; $c++) { [CafeImpresso]::Imprimir($imp, $larg, $alt, $d) }
     Registrar ('Café Fumazza: cupom enviado para a impressora ' + $(if ($imp) { $imp } else { '(padrão)' }) + '.')
     return $true
@@ -404,7 +415,9 @@ function ImprimirCafe($r, [string]$impressoraEscolhida = '') {
 # como sempre). Este programa consulta a função "fumazza" a cada poucos segundos; quando uma comanda aberta já tem
 # café + o valor mínimo e ainda não teve cupom, imprime o cupom do Fumazza logo depois do pedido.
 # config.json -> fumazza: imprimir_no_pedido (true/false), intervalo_pedidos_segundos (10), pedidos_origens (["pdv"]),
-# impressora_pedido (nome da impressora de rede no Windows; vazio = a impressora do cupom comum).
+# impressora_pedido_ip (térmica de rede, ex.: "192.168.0.50"; manda direto, sem instalar no Windows; porta em impressora_pedido_porta, padrão 9100;
+# largura em impressora_pedido_pontos, 576 = 80 mm, 384 = 58 mm; impressora_pedido_corte true/false) OU
+# impressora_pedido (nome da impressora de rede instalada no Windows). Vazios = a impressora do cupom comum.
 function VerificarFumazzaPedidos {
   try {
     $f = $Cfg.fumazza
@@ -463,10 +476,11 @@ function ImprimirCuponsDosPedidos($r) {
     $c = FumazzaConexao
     $chave = ([IO.File]::ReadAllText($ArqChaveFz)).Trim()
     $imp = [string]$Cfg.fumazza.impressora_pedido
+    $ip = ([string]$Cfg.fumazza.impressora_pedido_ip).Trim()
     foreach ($cup in @($r.cupons)) {
       if (-not $cup) { continue }
       Registrar ('Café Fumazza: pedido nº ' + [string]$cup.venda + ' (R$ ' + [string]$cup.total + ') tem café por conta do Fumazza - imprimindo o cupom.')
-      $res = @(ImprimirCafe $cup $imp)
+      $res = @(ImprimirCafe $cup $imp $ip)
       $saiu = ($res.Count -gt 0) -and ($res[-1] -eq $true)
       if ($saiu -and $c) {
         $j = Start-Job -ScriptBlock $BlocoFz -ArgumentList $c.url, $c.anon, $chave, 'fumazza-pedido-impresso', '', 3, 2, @{ venda_ref = [string]$cup.venda_ref; impresso = $true }
