@@ -1,5 +1,5 @@
 {
-    "versao":  "2026-12-09-115817",
+    "versao":  "2026-12-09-120205",
     "arquivos":  [
                      {
                          "caminho":  "cardapio/.mantenha",
@@ -47,7 +47,7 @@
                      },
                      {
                          "caminho":  "config.json",
-                         "sha256":  "7b324905a663ad4a4cb0c1ace692a21f755c48fbaafc7269311083430aafbc72"
+                         "sha256":  "cde14f625d2e35d06706f12d36847005821c283f779209918f9414d89838a363"
                      },
                      {
                          "caminho":  "divulgacao/.mantenha",
