@@ -203,6 +203,14 @@ try {
   if (Test-Path -LiteralPath $ArqSenha) { . $ArqSenha; $SenhaOk = $true }
 } catch { Registrar ('Senha do sorteio indisponível: ' + $_.Exception.Message) }
 
+# ---------- café por conta do Fumazza (aviso na tela e cupom) ----------
+# Fica em fumazza.ps1 (usa a mesma chave sorteio.chave). Se faltar ou der erro, a tela segue normal, sem o café.
+$FumazzaOk = $false
+try {
+  $ArqFumazza = Join-Path $Pasta 'fumazza.ps1'
+  if (Test-Path -LiteralPath $ArqFumazza) { . $ArqFumazza; $FumazzaOk = $true }
+} catch { Registrar ('Café Fumazza indisponível: ' + $_.Exception.Message) }
+
 # ---------- estado da tela ----------
 $Estado = @{
   cena        = 'promo'   # promo | itens | comanda | qr
@@ -223,6 +231,8 @@ $Estado = @{
   imgComanda  = $null
   tipoCap     = 'image/png'
   dy          = 0         # quanto a tela do PDV está deslocada para cima/baixo (faixa laranja de aviso aparece e some)
+  fumazzaAte  = $null     # até quando a tela do cliente mostra "café por conta do Fumazza"
+  fumazzaFase = ''        # vivo (comanda aberta) | cupom (venda finalizada)
 }
 
 function MudarCena([string]$nova, [string]$motivo) {
@@ -312,6 +322,7 @@ function ProcessarLinha([string]$l) {
   }
   if ($l -like '*Uma nova venda foi iniciada*') {
     $Estado.pago = $false
+    $Estado.fumazzaAte = $null
     MudarCena 'itens' 'nova venda'
     return
   }
@@ -323,6 +334,7 @@ function ProcessarLinha([string]$l) {
     $Estado.qrAte = (Get-Date).AddSeconds($seg)
     Registrar ("Venda finalizada. QR até " + $Estado.qrAte.ToString('HH:mm:ss'))
     if ($SenhaOk) { IniciarSenha }
+    if ($FumazzaOk) { IniciarFumazza }
     return
   }
 }
@@ -522,7 +534,7 @@ function Atender($cli) {
       }
       '^/estado$' {
         $s = @{ cena = $Estado.cena; vi = $Estado.vItens; vt = $Estado.vTotal; vc = $Estado.vComanda; qr = [string]$Cfg.qr_link
-                qrTitulo = [string]$Cfg.qr_titulo; qrTexto = [string]$Cfg.qr_texto; slide = [int]$Cfg.tempo_slide_segundos
+                fz = $(if ($FumazzaOk) { FumazzaFase } else { '' }); qrTitulo = [string]$Cfg.qr_titulo; qrTexto = [string]$Cfg.qr_texto; slide = [int]$Cfg.tempo_slide_segundos
                 nome = [string]$Cfg.nome_loja; logo = [bool](ArquivoLogo); logoNome = (Test-Path (Join-Path $Pasta 'logo-nome.png')); cardapio = [string]$Cfg.cardapio_link; encomendas = $Cfg.encomendas; layout = $Cfg.layout
                 tema = $(if ([string]$Cfg.tema) { [string]$Cfg.tema } else { 'natal' }); temas = $Cfg.temas; efeitos = $Cfg.efeitos; tempos_fotos = $Cfg.tempos_fotos; cardapio_tela_cheia = [bool]$Cfg.cardapio_tela_cheia; pagina = [string](Get-Item (Join-Path $Pasta 'web\index.html')).LastWriteTime.Ticks }
         Responder $ns 200 $Tipos['.json'] (Json $s); break
@@ -757,6 +769,7 @@ while ($true) {
     }
 
     if ($SenhaOk) { VerificarSenha }
+    if ($FumazzaOk) { VerificarFumazza; VerificarFumazzaVivo }
 
     if ($Estado.cena -eq 'itens' -and $relCap.ElapsedMilliseconds -ge 250) {
       $relCap.Restart()

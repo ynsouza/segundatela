@@ -285,6 +285,16 @@
   body[data-tema="natal"] .qr-cartao .dica { color: var(--n-ouro-esc); }
   body[data-tema="natal"] .qr-cartao .dica small { color: var(--n-texto2); }
   body[data-tema="natal"] .conf { opacity: .9; }
+
+  /* ---------- café por conta do Fumazza (parceiro) ---------- */
+  #fzAviso { position: absolute; z-index: 45; left: 50%; top: 2.4vh; transform: translate(-50%, -14vh); opacity: 0; pointer-events: none;
+             display: flex; align-items: center; gap: 1.4vh; max-width: 54vw; padding: 1vh 2.2vw 1vh 1.6vw; border-radius: 999px;
+             background: #2B130D; color: #fff; border: .45vh solid var(--ouro); box-shadow: 0 1.4vh 4vh rgba(30, 8, 0, .45);
+             transition: transform .6s var(--suave), opacity .4s ease; }
+  #fzAviso.on { transform: translate(-50%, 0); opacity: 1; }
+  #fzAviso .ic { font-size: 5vh; line-height: 1; }
+  #fzAviso b { display: block; font-size: 3.1vh; font-weight: 800; line-height: 1.15; color: var(--ouro); }
+  #fzAviso small { display: block; font-size: 2vh; font-weight: 500; line-height: 1.25; color: #F4E6DF; }
 </style>
 </head>
 <body>
@@ -352,6 +362,8 @@
   </section>
 
   <div id="enfeites"><canvas id="queda"></canvas><svg id="guirlanda" viewBox="0 0 1366 92"></svg></div>
+
+  <div id="fzAviso" aria-live="polite"><span class="ic">☕</span><div><b id="fzTitulo"></b><small id="fzTexto"></small></div></div>
 
   <div id="veu">
     <div class="marca">
@@ -1325,6 +1337,20 @@ function relogio() {
 }
 setInterval(relogio, 10000); relogio();
 
+/* ---------- café por conta do Fumazza: 'vivo' (comanda aberta) | 'cupom' (venda finalizada) | '' ---------- */
+const FZ_TEXTOS = {
+  vivo:  ['Seu café é por conta do Fumazza!', 'Avise o caixa · hamburgueria de defumados, parceira da Padaria Silmar'],
+  cupom: ['Seu café foi por conta do Fumazza!', 'Guarde o cupom impresso e mostre ao caixa'],
+};
+let fzAtual = '';
+function avisoFumazza(fase) {
+  fase = FZ_TEXTOS[fase] ? fase : '';
+  if (fase === fzAtual) return;
+  fzAtual = fase;
+  if (fase) { $('#fzTitulo').textContent = FZ_TEXTOS[fase][0]; $('#fzTexto').textContent = FZ_TEXTOS[fase][1]; }
+  $('#fzAviso').classList.toggle('on', !!fase);
+}
+
 /* ---------- ciclo principal ---------- */
 let versaoPagina = null;
 function aplicar(s) {
@@ -1345,6 +1371,7 @@ function aplicar(s) {
   if (s.qrTexto) $('#qrTexto').textContent = s.qrTexto;
   if (s.qr !== ultimoQr) { ultimoQr = s.qr; desenharQr(s.qr); }
   if (s.cena !== cenaAtual) trocarCena(s.cena);
+  avisoFumazza(s.fz);
   if (s.cena === 'itens') {
     const pre = DEMO ? 'demo/' : '/cap/';
     if (s.vi !== ultimoVi) { ultimoVi = s.vi; carregarCaptura(pre + 'itens.jpg?v=' + s.vi, desenharItens); }
