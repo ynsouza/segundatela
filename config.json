@@ -64,6 +64,21 @@
     "copias": 1,
     "tentativas": 6
   },
+  "fumazza": {
+    "ativo": true,
+    "aviso_vivo": false,
+    "intervalo_aviso_segundos": 8,
+    "segundos_tela": 25,
+    "tentativas": 6,
+    "impressora": "",
+    "papel_largura_mm": 0,
+    "papel_altura_mm": 0,
+    "copias": 1,
+    "cupom_titulo": "CAFÉ POR CONTA DO FUMAZZA",
+    "cupom_item": "1 CAFÉ COADO PEQUENO",
+    "cupom_texto": "Cortesia do Fumazza para você!\nO café desta venda é por conta do Fumazza.",
+    "cupom_aviso": "Mostre este cupom ao caixa"
+  },
   "atualizacao": {
     "repositorio": "ynsouza/segundatela",
     "ramo": "main",

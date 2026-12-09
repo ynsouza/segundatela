@@ -85,3 +85,23 @@ SENHA DO SORTEIO (CESTA DE NATAL)
   - Ligar/desligar, datas e sorteio: painel da padaria -> Encomendas -> Sorteio da Cesta.
   - O que aconteceu em cada venda fica no registro.log (linhas "Senha do sorteio").
   - Passo a passo completo: docs/SORTEIO_CESTA.md no repositorio da padaria (padaria-silmar).
+
+CAFE POR CONTA DO FUMAZZA (PARCEIRO)
+  O Fumazza (hamburgueria de defumados) paga o cafe do cliente: venda do balcao com
+  total igual ou maior que o minimo (R$ 25,00) e 1 "cafe coado pequeno" na comanda.
+  Quem confere a regra e o servidor (le a venda e os itens na ConnectPlug); este programa
+  so mostra o aviso na tela do cliente e imprime o cupom.
+  - Ao finalizar a venda: se a venda vale, a tela mostra "Seu cafe foi por conta do Fumazza"
+    e sai um cupom na impressora do caixa. Mostre o cupom ao caixa (ele fica registrado no
+    painel para a cobranca do Fumazza).
+  - Aviso ao vivo (comanda ainda aberta): desligado por padrao. Para ligar, no config.json
+    troque "aviso_vivo" para true em "fumazza" - mas SO depois de conferir no painel
+    (Encomendas -> Cafe Fumazza -> "Ver as ultimas vendas") que a ConnectPlug mostra a
+    comanda aberta com os itens.
+  - Usa a mesma chave do sorteio (sorteio.chave) e o mesmo endereco do servidor.
+  - TestarFumazza.bat: lista as impressoras e imprime um cupom de teste.
+  - Impressora e papel: config.json -> "fumazza" (vazio = usa os do sorteio).
+  - Ligar/desligar, valor minimo, nome do cafe e relatorio de cobranca: painel da padaria
+    -> Encomendas -> Cafe Fumazza.
+  - O que aconteceu em cada venda fica no registro.log (linhas "Cafe Fumazza").
+  - Passo a passo completo: docs/FUMAZZA_CAFE.md no repositorio da padaria (padaria-silmar).
