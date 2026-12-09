@@ -232,16 +232,19 @@ $Estado = @{
   tipoCap     = 'image/png'
   dy          = 0         # quanto a tela do PDV está deslocada para cima/baixo (faixa laranja de aviso aparece e some)
   fumazzaAte  = $null     # até quando a tela do cliente mostra "café por conta do Fumazza"
-  fumazzaFase = ''        # vivo (comanda aberta) | cupom (venda finalizada)
+  fumazzaFase = ''        # vivo (comanda aberta) | pagamento (tela cheia no pagamento) | cupom (venda finalizada)
+  fzPag       = ''        # decisão ao entrar no pagamento: esperando | sim | nao ('' = não perguntou)
 }
 
 function MudarCena([string]$nova, [string]$motivo) {
   if ($Estado.cena -eq $nova) { return }
   Registrar ("Cena: " + $Estado.cena + " -> " + $nova + "  (" + $motivo + ")")
+  $eraPagamento = ($Estado.cena -eq 'qr') -or ($Estado.cena -eq 'fumazza')
   $Estado.cena = $nova
   $Estado.cenaDesde = Get-Date
   $Estado.vazioDesde = $null
-  if ($nova -eq 'qr') { $Estado.qrDesde = Get-Date }
+  # 'qr' (avaliação) e 'fumazza' (tela do parceiro) são as duas telas de pagamento: trocar de uma para a outra não reinicia a contagem
+  if ((($nova -eq 'qr') -or ($nova -eq 'fumazza')) -and -not $eraPagamento) { $Estado.qrDesde = Get-Date }
   if ($nova -eq 'itens') {
     # Descarta a imagem da venda anterior e captura a atual na hora
     $Estado.jpgItens = $null; $Estado.jpgTotal = $null; $Estado.marcaItens = 0L; $Estado.marcaTotal = 0L
@@ -251,7 +254,7 @@ function MudarCena([string]$nova, [string]$motivo) {
     $Estado.imgComanda = $null; $Estado.marcaComanda = 0L
     try { CapturarComanda } catch {}
   }
-  if ($nova -ne 'qr') { $Estado.qrAte = $null }
+  if (($nova -ne 'qr') -and ($nova -ne 'fumazza')) { $Estado.qrAte = $null; $Estado.fzPag = '' }
 }
 
 # ---------- leitura do registro do Connectplug ----------
@@ -311,10 +314,13 @@ function ProcessarLinha([string]$l) {
     if ($rota -eq 'customer_service.service_details') { MudarCena 'comanda' 'comanda aberta no PDV'; return }
     if ($Estado.cena -eq 'comanda') { MudarCena 'promo' ('saiu da comanda: ' + $rota) }
     if ($rota -like 'checkout*') {
+      # Café por conta do Fumazza: a tela do parceiro ocupa o lugar da avaliação (fumazza.ps1 decide)
+      if ($FumazzaOk -and (IniciarFumazzaPagamento $rota)) { return }
       MudarCena 'qr' ('PDV entrou no pagamento: ' + $rota)
     } elseif ($rota -eq 'cashier') {
       # Voltou do pagamento sem finalizar -> volta a mostrar os itens
-      if ($Estado.cena -eq 'qr' -and -not $Estado.pago) { MudarCena 'itens' 'voltou do pagamento' }
+      if ((($Estado.cena -eq 'qr') -or ($Estado.cena -eq 'fumazza')) -and -not $Estado.pago) { MudarCena 'itens' 'voltou do pagamento' }
+      if (-not $Estado.pago) { $Estado.fzPag = ''; if ($Estado.fumazzaFase -eq 'pagamento') { $Estado.fumazzaAte = $null } }
     } else {
       if ($Estado.cena -eq 'itens') { MudarCena 'promo' ('PDV saiu do caixa: ' + $rota) }
     }
@@ -323,13 +329,15 @@ function ProcessarLinha([string]$l) {
   if ($l -like '*Uma nova venda foi iniciada*') {
     $Estado.pago = $false
     $Estado.fumazzaAte = $null
+    $Estado.fzPag = ''
     MudarCena 'itens' 'nova venda'
     return
   }
   if ($l -like '*A venda foi finalizada com sucesso*') {
     $Estado.pago = $true
-    if ($Estado.cena -ne 'qr') { MudarCena 'qr' 'venda finalizada' }
+    if (($Estado.cena -ne 'qr') -and ($Estado.cena -ne 'fumazza')) { MudarCena 'qr' 'venda finalizada' }
     $seg = [int]$Cfg.qr_segundos_apos_pagamento
+    if ($Estado.cena -eq 'fumazza') { $seg = [int]$Cfg.fumazza.segundos_tela }
     if ($seg -le 0) { $seg = 30 }
     $Estado.qrAte = (Get-Date).AddSeconds($seg)
     Registrar ("Venda finalizada. QR até " + $Estado.qrAte.ToString('HH:mm:ss'))
@@ -424,7 +432,7 @@ function VerificarTela {
     if ($tem) {
       $Estado.vazioDesde = $null
       if ($Estado.cena -eq 'promo') { $Estado.pago = $false; MudarCena 'itens' 'item apareceu na tela' }
-      elseif ($Estado.cena -eq 'qr' -and $Estado.pago) { $Estado.pago = $false; MudarCena 'itens' 'nova venda durante o QR' }
+      elseif ((($Estado.cena -eq 'qr') -or ($Estado.cena -eq 'fumazza')) -and $Estado.pago) { $Estado.pago = $false; MudarCena 'itens' 'nova venda durante o QR' }
     } else {
       if ($Estado.cena -eq 'itens') {
         if (-not $Estado.vazioDesde) { $Estado.vazioDesde = $agora }
@@ -434,7 +442,7 @@ function VerificarTela {
       }
     }
   }
-  if ($Estado.cena -eq 'qr') {
+  if (($Estado.cena -eq 'qr') -or ($Estado.cena -eq 'fumazza')) {
     if ($Estado.qrAte -and $agora -ge $Estado.qrAte) { MudarCena 'promo' 'tempo do QR terminou' }
     elseif (-not $Estado.qrAte -and $Estado.qrDesde -and ($agora - $Estado.qrDesde).TotalMinutes -ge 10) { MudarCena 'promo' 'pagamento parado há 10 min' }
   }
@@ -534,7 +542,7 @@ function Atender($cli) {
       }
       '^/estado$' {
         $s = @{ cena = $Estado.cena; vi = $Estado.vItens; vt = $Estado.vTotal; vc = $Estado.vComanda; qr = [string]$Cfg.qr_link
-                fz = $(if ($FumazzaOk) { FumazzaFase } else { '' }); qrTitulo = [string]$Cfg.qr_titulo; qrTexto = [string]$Cfg.qr_texto; slide = [int]$Cfg.tempo_slide_segundos
+                fz = $(if ($FumazzaOk) { FumazzaFase } else { '' }); fzTela = $(if ($FumazzaOk) { FumazzaTela } else { $null }); qrTitulo = [string]$Cfg.qr_titulo; qrTexto = [string]$Cfg.qr_texto; slide = [int]$Cfg.tempo_slide_segundos
                 nome = [string]$Cfg.nome_loja; logo = [bool](ArquivoLogo); logoNome = (Test-Path (Join-Path $Pasta 'logo-nome.png')); cardapio = [string]$Cfg.cardapio_link; encomendas = $Cfg.encomendas; layout = $Cfg.layout
                 tema = $(if ([string]$Cfg.tema) { [string]$Cfg.tema } else { 'natal' }); temas = $Cfg.temas; efeitos = $Cfg.efeitos; tempos_fotos = $Cfg.tempos_fotos; cardapio_tela_cheia = [bool]$Cfg.cardapio_tela_cheia; pagina = [string](Get-Item (Join-Path $Pasta 'web\index.html')).LastWriteTime.Ticks }
         Responder $ns 200 $Tipos['.json'] (Json $s); break
@@ -769,7 +777,7 @@ while ($true) {
     }
 
     if ($SenhaOk) { VerificarSenha }
-    if ($FumazzaOk) { VerificarFumazza; VerificarFumazzaVivo }
+    if ($FumazzaOk) { VerificarFumazza; VerificarFumazzaVivo; VerificarFumazzaPagamento }
 
     if ($Estado.cena -eq 'itens' -and $relCap.ElapsedMilliseconds -ge 250) {
       $relCap.Restart()

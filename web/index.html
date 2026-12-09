@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tela do Cliente</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;700;800&family=Asap+Condensed:ital,wght@1,600;1,700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
   :root {
     --bordo: #80220B;
@@ -295,6 +295,50 @@
   #fzAviso .ic { font-size: 5vh; line-height: 1; }
   #fzAviso b { display: block; font-size: 3.1vh; font-weight: 800; line-height: 1.15; color: var(--ouro); }
   #fzAviso small { display: block; font-size: 2vh; font-weight: 500; line-height: 1.25; color: #F4E6DF; }
+
+  /* ---------- tela cheia do Fumazza no pagamento (substitui a avaliação quando o café é por conta do parceiro) ----------
+     Identidade do site www.fumazza.com: marrom, bege e caramelo, títulos em condensada itálica, texto em Outfit. */
+  #cena-fumazza { --fz-marrom: #2F2420; --fz-fundo: #251C19; --fz-claro: #3C2F2A; --fz-bege: #D6D2C4; --fz-bege2: #E6E3D8; --fz-caramelo: #C6A992; --fz-cinza: #9C948A; --fz-brasa: #EE862B;
+    --fz-titulo: 'Asap Condensed', 'Arial Narrow', sans-serif; --fz-texto: 'Outfit', 'Helvetica Neue', system-ui, sans-serif;
+    color: var(--fz-bege); font-family: var(--fz-texto); overflow: hidden;
+    background: radial-gradient(ellipse at 30% 40%, var(--fz-claro) 0%, var(--fz-marrom) 48%, var(--fz-fundo) 100%); }
+  .fz-chama-fundo { position: absolute; left: -7vw; bottom: -14vh; height: 96vh; width: auto; opacity: .07; }
+  .fz-foto { position: absolute; top: 0; right: 0; bottom: 0; width: 46vw; overflow: hidden;
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 38%); mask-image: linear-gradient(to right, transparent 0, #000 38%); }
+  .fz-foto img { width: 100%; height: 100%; object-fit: cover; object-position: 55% 62%; transform: scale(1.04); }
+  .cena.ativa .fz-foto img { animation: fzZoom 22s ease-in-out infinite alternate; }
+  @keyframes fzZoom { to { transform: scale(1.12) translate(-1.2%, -1%); } }
+  .fz-foto::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(37, 28, 25, .75) 0, rgba(37, 28, 25, 0) 38%); }
+  .fz-fumaca { position: absolute; inset: 0; pointer-events: none; }
+  .fz-fumaca i { position: absolute; bottom: -30vh; width: 46vh; height: 46vh; border-radius: 50%; background: radial-gradient(circle, rgba(214, 210, 196, .22) 0, rgba(214, 210, 196, 0) 68%); filter: blur(2.4vh); opacity: 0; }
+  .cena.ativa .fz-fumaca i { animation: fzSobe 11s linear infinite; }
+  .fz-fumaca i:nth-child(1) { left: 4vw; animation-delay: 0s; }
+  .fz-fumaca i:nth-child(2) { left: 30vw; animation-delay: 3.6s; width: 36vh; height: 36vh; }
+  .fz-fumaca i:nth-child(3) { left: 58vw; animation-delay: 7s; }
+  @keyframes fzSobe { 0% { transform: translateY(0) scale(.8); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(-150vh) scale(1.5); opacity: 0; } }
+  .fz-corpo { position: absolute; left: 5.2vw; top: 0; bottom: 8vh; width: 56vw; display: flex; flex-direction: column; justify-content: center; z-index: 2; }
+  .fz-selo { align-self: flex-start; display: inline-flex; align-items: center; gap: 1.2vh; font-size: 2.3vh; font-weight: 500; letter-spacing: .24em; text-transform: uppercase; color: var(--fz-caramelo);
+    border: .3vh solid rgba(198, 169, 146, .55); padding: .9vh 2vh; border-radius: 99px; }
+  .fz-selo b { font-size: 3.2vh; line-height: 1; letter-spacing: 0; }
+  .fz-pre { margin-top: 3.4vh; font-family: var(--fz-titulo); font-style: italic; font-weight: 700; font-size: 8.6vh; line-height: .95; letter-spacing: -.01em; color: var(--fz-bege2); text-shadow: 0 .6vh 2.4vh rgba(0, 0, 0, .35); }
+  .fz-marca { display: block; width: 66vh; max-width: 100%; height: auto; margin-top: 1.6vh; filter: drop-shadow(0 .8vh 2vh rgba(0, 0, 0, .4)); }
+  .fz-texto { margin-top: 3.4vh; max-width: 40vw; font-size: 3.2vh; font-weight: 300; line-height: 1.34; color: var(--fz-bege); }
+  .fz-aviso { align-self: flex-start; margin-top: 3.6vh; display: inline-flex; align-items: center; gap: 1.6vh; background: var(--fz-bege); color: var(--fz-marrom); border-radius: 1vh; padding: 1.5vh 2.4vh;
+    font-size: 3vh; font-weight: 600; line-height: 1.15; box-shadow: 0 1.4vh 4vh rgba(0, 0, 0, .35), inset 0 0 0 .3vh var(--fz-caramelo); }
+  .fz-aviso .ic { font-size: 4.2vh; line-height: 1; }
+  .fz-info { margin-top: 3.8vh; display: grid; gap: 1.2vh; list-style: none; font-size: 2.6vh; font-weight: 400; color: var(--fz-cinza); }
+  .fz-info li { display: flex; align-items: center; gap: 1.4vh; }
+  .fz-info li::before { content: ''; width: 1.2vh; height: 1.2vh; border-radius: 50%; background: var(--fz-brasa); flex: none; }
+  .fz-info b { color: var(--fz-bege); font-weight: 500; }
+  .fz-salao { position: absolute; right: 4.2vw; top: 5vh; width: 27vh; z-index: 3; margin: 0; border-radius: .8vh; overflow: hidden; box-shadow: 0 1.8vh 4.4vh rgba(0, 0, 0, .55), 0 0 0 .5vh var(--fz-marrom); }
+  .fz-salao img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  .fz-salao figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 1.2vh 1.2vh .8vh; background: linear-gradient(0deg, rgba(20, 14, 12, .85), rgba(20, 14, 12, 0)); font-size: 1.7vh; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; color: var(--fz-bege2); }
+  .fz-rodape { position: absolute; left: 0; right: 0; bottom: 0; height: 8vh; z-index: 4; display: flex; align-items: center; justify-content: center; gap: 1.8vw; border-top: .2vh solid rgba(214, 210, 196, .16); background: rgba(37, 28, 25, .88);
+    font-size: 2.2vh; font-weight: 500; letter-spacing: .22em; text-transform: uppercase; color: var(--fz-cinza); }
+  .fz-rodape b { color: var(--fz-caramelo); font-weight: 600; }
+  .fz-rodape img { height: 4.6vh; width: auto; }
+  /* o aviso do topo some: a tela cheia já diz tudo */
+  body.cena-fz #fzAviso { display: none; }
 </style>
 </head>
 <body>
@@ -359,6 +403,27 @@
       </div>
     </div>
     <div class="faixa faixa-qr"><div class="logo" data-logo="nome"></div></div>
+  </section>
+
+
+  <section id="cena-fumazza" class="cena">
+    <img class="fz-chama-fundo" src="/web/fz-chama.svg" alt="">
+    <div class="fz-fumaca"><i></i><i></i><i></i></div>
+    <div class="fz-foto"><img src="/web/fz-burger.jpg" alt=""></div>
+    <figure class="fz-salao entra d3"><img src="/web/fz-salao.jpg" alt=""><figcaption>Salão com jardim</figcaption></figure>
+    <div class="fz-corpo">
+      <div class="fz-selo entra"><b>☕</b><span>Cortesia do parceiro</span></div>
+      <h1 class="fz-pre entra d1" id="fzPre">O seu café é por conta do</h1>
+      <img class="fz-marca entra d1" src="/web/fz-logo.svg" alt="Fumazza">
+      <p class="fz-texto entra d2" id="fzTextoTela">Burger defumado na lenha de macieira. Blend de costela de 180g, uma hora na fumaça e finalizado na chapa na hora do pedido.</p>
+      <div class="fz-aviso entra d3"><span class="ic">☕</span><span id="fzAvisoTela">Avise ao caixa: o café desta venda já está pago pelo Fumazza</span></div>
+      <ul class="fz-info entra d3">
+        <li><span id="fzHorario"><b>Todos os dias, das 18h às 23h</b> · salão e delivery</span></li>
+        <li><span id="fzEndereco">São Pedro da Aldeia · ao lado do Teatro Municipal</span></li>
+        <li><span id="fzInstagram">Instagram <b>@fumazzabr</b></span></li>
+      </ul>
+    </div>
+    <div class="fz-rodape"><img src="/web/fz-chama.svg" alt=""><span>Fumazza <b>×</b> <span id="fzParceira">Padaria Silmar</span></span></div>
   </section>
 
   <div id="enfeites"><canvas id="queda"></canvas><svg id="guirlanda" viewBox="0 0 1366 92"></svg></div>
@@ -480,6 +545,7 @@ const QR = (() => {
    ===================================================================== */
 const $ = s => document.querySelector(s);
 const DEMO = new URLSearchParams(location.search).has('demo');
+const FZTESTE = new URLSearchParams(location.search).get('fzteste');   // null = normal; '' ou 'pagamento' | 'cupom' = mostra a tela do Fumazza
 let cfg = { nome: 'Padaria Silmar', logo: false, logoNome: false };
 let cenaAtual = null, trocando = false, pendente = null;
 let ultimoVi = -1, ultimoVt = -1, ultimoVc = -1, ultimoQr = null;
@@ -501,6 +567,7 @@ function esc(t) { return String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;'
 /* ---------- troca de cena com o véu ---------- */
 function mostrarCena(c) {
   document.body.classList.toggle('enfeitado', (c === 'promo' || c === 'qr') && temaAtivo.ativo);
+  document.body.classList.toggle('cena-fz', c === 'fumazza');
   document.querySelectorAll('.cena').forEach(s => s.classList.toggle('ativa', s.id === 'cena-' + c));
   if (c === 'itens') limparBuffers();
   if (c === 'comanda') limparComanda();
@@ -1351,6 +1418,21 @@ function avisoFumazza(fase) {
   $('#fzAviso').classList.toggle('on', !!fase);
 }
 
+/* ---------- tela cheia do Fumazza: textos vêm do config.json (fumazza.tela_*); o que faltar fica o padrão do HTML ---------- */
+const FZ_PADRAO = { aviso_pagamento: 'Avise ao caixa: o café desta venda já está pago pelo Fumazza', aviso_cupom: 'Café pago! Guarde o cupom impresso e mostre ao caixa' };
+let fzTelaSig = '';
+function telaFumazza(s) {
+  const t = s.fzTela || {}, cupom = s.fz === 'cupom';
+  const aviso = cupom ? (t.aviso_cupom || FZ_PADRAO.aviso_cupom) : (t.aviso_pagamento || FZ_PADRAO.aviso_pagamento);
+  const sig = JSON.stringify([t, cupom, s.nome]);
+  if (sig === fzTelaSig) return;
+  fzTelaSig = sig;
+  const poe = (id, v) => { if (v) $(id).textContent = v; };
+  poe('#fzPre', t.titulo); poe('#fzTextoTela', t.texto); poe('#fzHorario', t.horario); poe('#fzEndereco', t.endereco); poe('#fzInstagram', t.instagram);
+  poe('#fzParceira', s.nome);
+  $('#fzAvisoTela').textContent = aviso;
+}
+
 /* ---------- ciclo principal ---------- */
 let versaoPagina = null;
 function aplicar(s) {
@@ -1372,6 +1454,7 @@ function aplicar(s) {
   if (s.qr !== ultimoQr) { ultimoQr = s.qr; desenharQr(s.qr); }
   if (s.cena !== cenaAtual) trocarCena(s.cena);
   avisoFumazza(s.fz);
+  telaFumazza(s);
   if (s.cena === 'itens') {
     const pre = DEMO ? 'demo/' : '/cap/';
     if (s.vi !== ultimoVi) { ultimoVi = s.vi; carregarCaptura(pre + 'itens.jpg?v=' + s.vi, desenharItens); }
@@ -1385,7 +1468,9 @@ function aplicar(s) {
 async function consultar() {
   try {
     const r = await fetch(DEMO ? 'demo/estado.json' : '/estado', { cache: 'no-store' });
-    aplicar(await r.json());
+    const est = await r.json();
+    if (FZTESTE !== null) { est.cena = 'fumazza'; est.fz = FZTESTE === 'cupom' ? 'cupom' : 'pagamento'; }   // conferência: abra http://127.0.0.1:8765/?fzteste (ou ?fzteste=cupom) em outra aba
+    aplicar(est);
   } catch (e) { if (cenaAtual === null) trocarCena('promo'); }
   setTimeout(consultar, 250);
 }

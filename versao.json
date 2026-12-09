@@ -1,5 +1,5 @@
 {
-    "versao":  "2026-12-09-002931",
+    "versao":  "2026-12-09-093150",
     "arquivos":  [
                      {
                          "caminho":  "cardapio/.mantenha",
@@ -47,7 +47,7 @@
                      },
                      {
                          "caminho":  "config.json",
-                         "sha256":  "d8b07e34d98c73f35d5def0e98c63961e5b2f16e23bd734a5dead0210b70360b"
+                         "sha256":  "d2bb602902ed836135681b29465a075933af783ef305409ac1a9dca8530f3296"
                      },
                      {
                          "caminho":  "divulgacao/.mantenha",
@@ -59,7 +59,7 @@
                      },
                      {
                          "caminho":  "fumazza.ps1",
-                         "sha256":  "2a6b94eeb0da6687fe8eefdabd50e16b40ab09c7e4116c309c8fa0cfb828c96c"
+                         "sha256":  "75e5e1a77a75774b8ad57dccce473cd83fcf9279a278b235a0009a09958eee1c"
                      },
                      {
                          "caminho":  "iniciar.vbs",
@@ -71,7 +71,7 @@
                      },
                      {
                          "caminho":  "LEIA-ME.txt",
-                         "sha256":  "51f0d258ba5ef0d104fbd04599a56e342c0c4e31521a2bd21dc4869a46073d0c"
+                         "sha256":  "a9c1ea92df41f0660c80322d593c47f21440ce236ee47918aea959c12c7ca54d"
                      },
                      {
                          "caminho":  "logo-nome.png",
@@ -99,7 +99,7 @@
                      },
                      {
                          "caminho":  "TelaCliente.ps1",
-                         "sha256":  "cb3729fc8a67d6ceb30a124a74ad657709a925cfafbd7ae6bcacbfde5c747b0f"
+                         "sha256":  "ed51a9f35773d7fcb9eb3bafc64aff915e3bd66cb3d431b0838e8dd91ffa72ae"
                      },
                      {
                          "caminho":  "TestarFumazza.bat",
@@ -118,8 +118,24 @@
                          "sha256":  "e630c6375b5780a41fed15e8a0366cfbb1c285b081369c5e0bd620314a6a551b"
                      },
                      {
+                         "caminho":  "web/fz-burger.jpg",
+                         "sha256":  "13cb86cf1ec500066b021c400deaa2e401b1011d5cb2143cde1377a5a91dce1e"
+                     },
+                     {
+                         "caminho":  "web/fz-chama.svg",
+                         "sha256":  "5dda02ae5d2f8b739cf1d6f621552cc2650c22c5a17d62648dc6df066837a1a5"
+                     },
+                     {
+                         "caminho":  "web/fz-logo.svg",
+                         "sha256":  "93a5ca1aaf949e546756f40045b972841a676a7b82211f60e94c3e9e0fda8523"
+                     },
+                     {
+                         "caminho":  "web/fz-salao.jpg",
+                         "sha256":  "a84247f84e4292a2ed5755353a1e0e2d1f69487cadebb02dfde25c711362359d"
+                     },
+                     {
                          "caminho":  "web/index.html",
-                         "sha256":  "c46b28c13cb6d0ca5089dc83d6633e6448ebc7ed52cdb64a8298e09a62b9cd9b"
+                         "sha256":  "d574c9a250c64c4f5ca7187e8c63ef318e522a4231af1322f9a4d938b54f0724"
                      }
                  ]
 }

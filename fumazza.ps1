@@ -21,6 +21,8 @@ $script:UltimoFzEm = [DateTime]::MinValue
 $script:JobFzVivo = $null
 $script:JobFzVivoInicio = $null
 $script:UltimoFzVivoEm = [DateTime]::MinValue
+$script:JobFzPag = $null
+$script:JobFzPagInicio = $null
 
 try {
   Add-Type -AssemblyName System.Drawing
@@ -132,11 +134,16 @@ function VerificarFumazza {
       if ($seg -le 0) { $seg = 25 }
       $Estado.fumazzaFase = 'cupom'
       $Estado.fumazzaAte = (Get-Date).AddSeconds($seg)
+      # tela cheia do parceiro no lugar da avaliação (se ainda não estava nela)
+      if ((FumazzaTelaCheia) -and ($Estado.cena -eq 'qr')) { MudarCena 'fumazza' 'venda finalizada com café por conta do Fumazza' }
+      if (($Estado.cena -eq 'fumazza') -and $Estado.pago -and ((-not $Estado.qrAte) -or ($Estado.qrAte -lt $Estado.fumazzaAte))) { $Estado.qrAte = $Estado.fumazzaAte }
       ImprimirCafe $r
     } else {
       $m = [string]$r.motivo
       if ($r.error) { $m = $m + ' - ' + [string]$r.error }
       Registrar ('Café Fumazza: esta venda não gerou café (' + $m + ')')
+      # a tela do parceiro já estava na frente por engano: volta para a avaliação
+      if ($Estado.cena -eq 'fumazza') { $Estado.fumazzaAte = $null; MudarCena 'qr' 'a venda não gerou café do Fumazza' }
     }
   } catch {
     Registrar ('Café Fumazza: erro ao ler a resposta: ' + $_.Exception.Message)
@@ -195,6 +202,107 @@ function VerificarFumazzaVivo {
     $script:JobFzVivoInicio = Get-Date
   } catch {
     Registrar ('Café Fumazza: erro no aviso ao vivo: ' + $_.Exception.Message)
+  }
+}
+
+# A tela cheia do parceiro está ligada? (config.json -> fumazza.tela_pagamento; ausente = ligada)
+function FumazzaTelaCheia {
+  $f = $Cfg.fumazza
+  if (-not $f) { return $false }
+  if (($null -ne $f.tela_pagamento) -and (-not [bool]$f.tela_pagamento)) { return $false }
+  return $true
+}
+
+# Textos da tela cheia (vão no /estado; o que faltar usa o padrão que está em web/index.html)
+function FumazzaTela {
+  $f = $Cfg.fumazza
+  if (-not $f) { return $null }
+  return @{
+    titulo = [string]$f.tela_titulo; texto = [string]$f.tela_texto; endereco = [string]$f.tela_endereco
+    horario = [string]$f.tela_horario; instagram = [string]$f.tela_instagram
+    aviso_pagamento = [string]$f.tela_aviso_pagamento; aviso_cupom = [string]$f.tela_aviso_cupom
+  }
+}
+
+# Chamado quando o PDV entra na tela de pagamento (rota checkout*). Devolve $true se a tela do cliente
+# deve esperar a resposta do Fumazza (ou já está na tela do parceiro); $false = segue a avaliação normal.
+function IniciarFumazzaPagamento([string]$rota) {
+  try {
+    if (-not (FumazzaTelaCheia)) { return $false }
+    if (-not (FumazzaAtivo)) { return $false }
+    if (($Estado.cena -eq 'fumazza') -or ($Estado.fzPag -eq 'esperando')) { return $true }
+    if (($Estado.cena -eq 'qr') -or $Estado.pago) { return $false }
+    # o aviso ao vivo já sabe que a comanda vale o café: entra direto
+    if ((FumazzaFase) -eq 'vivo') {
+      $Estado.fzPag = 'sim'
+      $Estado.fumazzaFase = 'pagamento'
+      $Estado.fumazzaAte = (Get-Date).AddMinutes(10)
+      MudarCena 'fumazza' ('PDV entrou no pagamento: ' + $rota + ' (a comanda vale o café)')
+      return $true
+    }
+    $c = FumazzaConexao
+    if (-not $c) { return $false }
+    if ($script:JobFzPag) { Stop-Job $script:JobFzPag -ErrorAction SilentlyContinue; Remove-Job $script:JobFzPag -Force -ErrorAction SilentlyContinue; $script:JobFzPag = $null }
+    $chave = ([IO.File]::ReadAllText($ArqChaveFz)).Trim()
+    $script:JobFzPag = Start-Job -ScriptBlock $BlocoFz -ArgumentList $c.url, $c.anon, $chave, 'fumazza-comanda', '', 1, 1
+    $script:JobFzPagInicio = Get-Date
+    $Estado.fzPag = 'esperando'
+    Registrar ('Café Fumazza: PDV entrou no pagamento (' + $rota + '); conferindo se a venda tem café por conta do Fumazza.')
+    return $true
+  } catch {
+    Registrar ('Café Fumazza: erro ao conferir o pagamento: ' + $_.Exception.Message)
+    $Estado.fzPag = ''
+    return $false
+  }
+}
+
+# Chamado a cada volta do laço principal: chegou a resposta da conferência feita ao entrar no pagamento?
+function VerificarFumazzaPagamento {
+  try {
+    if (-not $script:JobFzPag) { return }
+    $j = $script:JobFzPag
+    $espera = [int]$Cfg.fumazza.espera_pagamento_segundos
+    if ($espera -lt 2) { $espera = 5 }
+    if (($j.State -eq 'Running') -or ($j.State -eq 'NotStarted')) {
+      if (((Get-Date) - $script:JobFzPagInicio).TotalSeconds -le $espera) { return }
+      $script:JobFzPag = $null
+      Stop-Job $j -ErrorAction SilentlyContinue
+      Remove-Job $j -Force -ErrorAction SilentlyContinue
+      if ($Estado.fzPag -eq 'esperando') {
+        $Estado.fzPag = 'nao'
+        Registrar 'Café Fumazza: o servidor demorou para responder; segue a avaliação normal.'
+        if (($Estado.cena -ne 'qr') -and ($Estado.cena -ne 'fumazza')) { MudarCena 'qr' 'pagamento (sem resposta do Fumazza)' }
+      }
+      return
+    }
+    $script:JobFzPag = $null
+    $txt = ''
+    if ([string]$j.State -eq 'Completed') { $txt = ((Receive-Job $j | Out-String)).Trim() }
+    Remove-Job $j -Force -ErrorAction SilentlyContinue
+    if ($Estado.fzPag -ne 'esperando') { return }   # a venda mudou enquanto a resposta vinha
+    $vale = $false
+    $motivo = 'sem resposta'
+    if ($txt) {
+      $r = $txt | ConvertFrom-Json
+      $vale = [bool]($r.ok -and $r.elegivel)
+      $motivo = [string]$r.motivo
+      if ($r.error) { $motivo = $motivo + ' - ' + [string]$r.error }
+    }
+    if ($vale) {
+      Registrar ('Café Fumazza: a venda tem café e R$ ' + [string]$r.total + ' - tela do Fumazza no pagamento.')
+      $Estado.fzPag = 'sim'
+      $Estado.fumazzaFase = 'pagamento'
+      $Estado.fumazzaAte = (Get-Date).AddMinutes(10)
+      MudarCena 'fumazza' 'a venda tem café por conta do Fumazza'
+    } else {
+      Registrar ('Café Fumazza: esta venda não tem café por conta do Fumazza (' + $motivo + ').')
+      $Estado.fzPag = 'nao'
+      if (($Estado.cena -ne 'qr') -and ($Estado.cena -ne 'fumazza')) { MudarCena 'qr' 'pagamento sem café do Fumazza' }
+    }
+  } catch {
+    Registrar ('Café Fumazza: erro ao ler a conferência do pagamento: ' + $_.Exception.Message)
+    $Estado.fzPag = 'nao'
+    if (($Estado.cena -ne 'qr') -and ($Estado.cena -ne 'fumazza')) { MudarCena 'qr' 'pagamento (erro na conferência do Fumazza)' }
   }
 }
 
